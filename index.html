@@ -4,6 +4,100 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>Notas</title>
+
+<!-- PWA -->
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Notas"/>
+<meta name="application-name" content="Notas"/>
+<meta name="theme-color" content="#ff9500"/>
+<meta name="description" content="App de notas com design iOS 18"/>
+
+<!-- Ícone gerado inline via canvas -->
+<script>
+(function(){
+  // Gera ícone 512x512 via canvas e injeta como apple-touch-icon + manifest
+  function makeIcon(size){
+    const c=document.createElement('canvas');
+    c.width=c.height=size;
+    const ctx=c.getContext('2d');
+    const r=size*0.22; // border-radius
+
+    // fundo com gradiente laranja
+    const grd=ctx.createLinearGradient(0,0,size,size);
+    grd.addColorStop(0,'#ffb340');
+    grd.addColorStop(1,'#ff6b00');
+    ctx.beginPath();
+    ctx.moveTo(r,0);ctx.lineTo(size-r,0);ctx.quadraticCurveTo(size,0,size,r);
+    ctx.lineTo(size,size-r);ctx.quadraticCurveTo(size,size,size-r,size);
+    ctx.lineTo(r,size);ctx.quadraticCurveTo(0,size,0,size-r);
+    ctx.lineTo(0,r);ctx.quadraticCurveTo(0,0,r,0);
+    ctx.closePath();ctx.fillStyle=grd;ctx.fill();
+
+    // papel branco
+    const pw=size*0.54,ph=size*0.62,px=(size-pw)/2,py=size*0.19,pr=size*0.06;
+    ctx.beginPath();
+    ctx.moveTo(px+pr,py);ctx.lineTo(px+pw-pr,py);ctx.quadraticCurveTo(px+pw,py,px+pw,py+pr);
+    ctx.lineTo(px+pw,py+ph-pr);ctx.quadraticCurveTo(px+pw,py+ph,px+pw-pr,py+ph);
+    ctx.lineTo(px+pr,py+ph);ctx.quadraticCurveTo(px,py+ph,px,py+ph-pr);
+    ctx.lineTo(px,py+pr);ctx.quadraticCurveTo(px,py,px+pr,py);
+    ctx.closePath();
+    ctx.fillStyle='rgba(255,255,255,0.93)';ctx.fill();
+
+    // linhas de texto
+    ctx.fillStyle='rgba(255,140,0,0.85)';
+    const lx=px+pw*0.15,lw=pw*0.7,lh=size*0.04,lg=size*0.085;
+    const ly=py+ph*0.22;
+    // linha 1 mais grossa (título)
+    ctx.fillRect(lx,ly,lw,lh*1.4);
+    // linhas 2,3,4
+    [1.9,2.8,3.7].forEach(m=>{
+      ctx.fillStyle='rgba(255,160,40,'+(0.55-m*0.05)+')';
+      ctx.fillRect(lx,ly+lg*m,lw*(m===3.7?0.6:0.85),lh);
+    });
+
+    // lápis no canto inferior direito
+    ctx.save();
+    ctx.translate(px+pw*0.72,py+ph*0.72);
+    ctx.rotate(-Math.PI/4);
+    ctx.fillStyle='rgba(255,255,255,0.95)';
+    ctx.beginPath();ctx.roundRect(-size*.03,-size*.12,size*.06,size*.2,size*.01);ctx.fill();
+    ctx.fillStyle='rgba(255,149,0,0.9)';
+    ctx.beginPath();ctx.moveTo(-size*.03,-size*.12);ctx.lineTo(size*.03,-size*.12);ctx.lineTo(0,-size*.17);ctx.closePath();ctx.fill();
+    ctx.restore();
+
+    return c.toDataURL('image/png');
+  }
+
+  window.addEventListener('DOMContentLoaded',()=>{
+    const icon512=makeIcon(512);
+    const icon192=makeIcon(192);
+
+    // Apple touch icon
+    const link=document.createElement('link');
+    link.rel='apple-touch-icon';link.href=icon512;
+    document.head.appendChild(link);
+
+    // Manifest via blob
+    const manifest={
+      name:'Notas',short_name:'Notas',
+      description:'App de notas com design iOS 18',
+      start_url:'.',display:'standalone',
+      orientation:'portrait',
+      background_color:'#f2f2f7',theme_color:'#ff9500',
+      icons:[
+        {src:icon192,sizes:'192x192',type:'image/png',purpose:'any maskable'},
+        {src:icon512,sizes:'512x512',type:'image/png',purpose:'any maskable'}
+      ]
+    };
+    const blob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
+    const mlink=document.createElement('link');
+    mlink.rel='manifest';mlink.href=URL.createObjectURL(blob);
+    document.head.appendChild(mlink);
+  });
+})();
+</script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{height:100%}
@@ -82,8 +176,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:10
 
 /* VIEWS */
 .view{display:none}
-.view.active{display:block;animation:fadeUp .26s var(--ease) both}
-@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.view.active{display:block;animation:fadeUp .38s cubic-bezier(.4,0,.2,1) both}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(36px);filter:blur(8px)}
+  to  {opacity:1;transform:translateY(0);filter:blur(0px)}
+}
 
 /* SEARCH */
 .search-wrap{padding:0 16px 4px}
@@ -131,7 +228,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:10
 .f-chev svg{width:14px;height:14px;color:var(--txt3)}
 
 /* SETTINGS */
-.settings-list{display:flex;flex-direction:column;gap:20px;padding:4px 16px 14px}
+.settings-list{display:flex;flex-direction:column;gap:20px;padding:4px 16px 120px}
 .s-section{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--sep);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh2);}
 .s-row{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid var(--sep);gap:12px;}
 .s-row:last-child{border-bottom:none}
@@ -193,39 +290,44 @@ body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:10
   left:50%;
   transform:translateX(-50%);
   z-index:400;
-  display:flex;align-items:center;gap:2px;
+  display:flex;align-items:center;gap:1px;
   background:var(--pill-bg);
   backdrop-filter:blur(20px) saturate(200%);
   -webkit-backdrop-filter:blur(20px) saturate(200%);
   border:1px solid var(--sep);
   border-radius:999px;
-  padding:6px 8px;
+  padding:5px 10px;
   box-shadow:0 4px 28px rgba(0,0,0,.15),0 1px 0 rgba(255,255,255,.3) inset;
-  transition:bottom .25s cubic-bezier(.4,0,.2,1), opacity .2s ease, transform .2s ease;
-  bottom:-100px; /* hidden by default */
+  transition:bottom .3s cubic-bezier(.4,0,.2,1), opacity .22s ease;
+  bottom:-100px;
   opacity:0;
   pointer-events:none;
   white-space:nowrap;
+  max-width:calc(100vw - 32px);
+  overflow-x:auto;
+  overflow-y:visible;
+  scrollbar-width:none;
 }
+.fmt-pill::-webkit-scrollbar{display:none;}
 [data-theme="dark"] .fmt-pill{box-shadow:0 4px 28px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.06) inset}
 .fmt-pill.visible{bottom:var(--fmt-bottom,16px);opacity:1;pointer-events:all;}
 
-.fmt-sep{width:1px;height:22px;background:var(--sep);margin:0 4px;flex-shrink:0;}
+.fmt-sep{width:1px;height:20px;background:var(--sep);margin:0 3px;flex-shrink:0;}
 
 /* format buttons */
 .fb{
-  width:36px;height:36px;
+  width:34px;height:34px;
   border:none;background:transparent;
   color:var(--txt2);
   cursor:pointer;border-radius:999px;
   display:flex;align-items:center;justify-content:center;
-  font-family:var(--font);font-size:15px;font-weight:600;
-  transition:background .15s var(--ease),color .15s,transform .18s var(--spring);
+  font-family:var(--font);font-size:14px;font-weight:600;
+  transition:background .15s var(--ease),color .15s,transform .16s var(--ease);
   -webkit-tap-highlight-color:transparent;
   flex-shrink:0;
 }
-.fb svg{width:18px;height:18px;display:block;}
-.fb:active{transform:scale(.84)}
+.fb svg{width:17px;height:17px;display:block;}
+.fb:active{transform:scale(.82)}
 .fb.on{background:var(--accent);color:#fff;}
 .fb:hover{background:var(--bg3);}
 .fb.on:hover{background:var(--accent2,#e08800);}
@@ -265,6 +367,32 @@ body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:10
 /* tool mode indicator in pill */
 .tool-label{font-size:11px;font-weight:600;color:var(--txt3);padding:0 4px;letter-spacing:.03em;}
 
+/* VERSION POPUP */
+.ver-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .22s ease;}
+.ver-overlay.open{opacity:1;pointer-events:all;}
+.ver-card{
+  background:var(--card);
+  backdrop-filter:blur(40px) saturate(200%);
+  -webkit-backdrop-filter:blur(40px) saturate(200%);
+  border:1px solid var(--sep);
+  border-radius:24px;
+  padding:32px 28px 24px;
+  width:min(300px,85vw);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  box-shadow:0 16px 60px rgba(0,0,0,.22);
+  transform:scale(.88);
+  transition:transform .3s cubic-bezier(.34,1.2,.64,1);
+}
+.ver-overlay.open .ver-card{transform:scale(1);}
+.ver-icon{width:64px;height:64px;border-radius:16px;background:linear-gradient(145deg,#ff9500,#ff6b00);display:flex;align-items:center;justify-content:center;margin-bottom:10px;box-shadow:0 4px 16px rgba(255,149,0,.35);}
+.ver-icon svg{width:34px;height:34px;color:#fff;}
+.ver-name{font-size:20px;font-weight:700;color:var(--txt);letter-spacing:-.3px;}
+.ver-badge{font-size:13px;font-weight:600;color:var(--accent);background:rgba(255,149,0,.12);border:1px solid rgba(255,149,0,.25);border-radius:999px;padding:3px 12px;margin:4px 0 10px;}
+.ver-info{font-size:13px;color:var(--txt3);text-align:center;line-height:1.5;}
+.ver-sep{width:100%;height:1px;background:var(--sep);margin:12px 0;}
+.ver-close{width:100%;padding:12px;border:none;border-radius:14px;background:var(--accent);color:#fff;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:opacity .15s,transform .15s var(--ease);}
+.ver-close:active{opacity:.8;transform:scale(.97);}
+
 /* BOTTOM PILL TAB BAR */
 .tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 20px calc(10px + var(--safe-bot));pointer-events:none;}
 .tab-pill{display:flex;align-items:stretch;background:var(--pill-bg);backdrop-filter:blur(20px) saturate(200%);-webkit-backdrop-filter:blur(20px) saturate(200%);border:1px solid var(--sep);border-radius:999px;box-shadow:0 2px 24px rgba(0,0,0,.13),0 1px 0 rgba(255,255,255,.3) inset;padding:6px;gap:4px;pointer-events:all;position:relative;}
@@ -289,12 +417,12 @@ body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:10
 .fab:hover{transform:scale(1.08);box-shadow:0 4px 28px rgba(0,0,0,.18),0 1px 0 rgba(255,255,255,.3) inset}
 .fab:active{transform:scale(.88);}
 .fab svg{width:22px;height:22px;display:block;}
-.tab-slider{position:absolute;top:6px;height:calc(100% - 12px);background:var(--pill-active);border-radius:999px;box-shadow:0 1px 6px rgba(0,0,0,.12);transition:left .32s var(--spring),width .32s var(--spring);pointer-events:none;}
-.tab-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 22px;border:none;background:transparent;cursor:pointer;border-radius:999px;-webkit-tap-highlight-color:transparent;transition:transform .2s var(--spring);z-index:1;min-width:82px;}
-.tab-btn:active{transform:scale(.88)}
-.tab-btn svg{width:22px;height:22px;color:var(--txt3);transition:color .2s var(--ease),transform .22s var(--spring);}
-.tab-btn span{font-size:11px;font-weight:500;color:var(--txt3);transition:color .2s var(--ease);letter-spacing:.01em;}
-.tab-btn.active svg{color:var(--accent);transform:scale(1.06)}
+.tab-slider{position:absolute;top:6px;height:calc(100% - 12px);background:var(--pill-active);border-radius:999px;box-shadow:0 1px 6px rgba(0,0,0,.12);transition:left .38s cubic-bezier(.4,0,.2,1),width .38s cubic-bezier(.4,0,.2,1);pointer-events:none;}
+.tab-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 22px;border:none;background:transparent;cursor:pointer;border-radius:999px;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.4,0,.2,1);z-index:1;min-width:82px;}
+.tab-btn:active{transform:scale(.94)}
+.tab-btn svg{width:22px;height:22px;color:var(--txt3);transition:color .22s var(--ease),transform .22s cubic-bezier(.4,0,.2,1);}
+.tab-btn span{font-size:11px;font-weight:500;color:var(--txt3);transition:color .22s var(--ease);letter-spacing:.01em;}
+.tab-btn.active svg{color:var(--accent);transform:scale(1.04)}
 .tab-btn.active span{color:var(--accent);font-weight:600}
 
 /* CONTEXT MENU */
@@ -414,9 +542,35 @@ body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:10
           <svg style="width:14px;height:14px;color:var(--txt3)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
         </div>
       </div>
+      <div class="sec-label-inner">Sobre</div>
+      <div class="s-section">
+        <div class="s-row" id="versionBtn" style="cursor:pointer">
+          <div class="s-left">
+            <div class="s-ico" style="background:linear-gradient(145deg,#ff9500,#ff6b00)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div><div class="s-label">Versão do App</div><div class="s-sub">Notas v1.3</div></div>
+          </div>
+          <svg style="width:14px;height:14px;color:var(--txt3)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
     </div>
   </section>
 </main>
+
+<!-- VERSION POPUP -->
+<div class="ver-overlay" id="verOverlay">
+  <div class="ver-card">
+    <div class="ver-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    </div>
+    <div class="ver-name">Notas</div>
+    <div class="ver-badge">Versão 1.3</div>
+    <div class="ver-info">App de notas com design<br>inspirado no iOS 18.<br>Feito com HTML, CSS & JS.</div>
+    <div class="ver-sep"></div>
+    <button class="ver-close" id="verClose">Fechar</button>
+  </div>
+</div>
 
 <!-- EDITOR -->
 <div class="editor" id="editor">
@@ -620,7 +774,11 @@ function openEditor(id){
   setPinBtn(n.pinned);
   const ed=document.getElementById('editor');ed.classList.remove('closing');ed.classList.add('open');
   applyFontSize();
-  setTimeout(()=>{ec.focus();updateFmtState();},320);
+  setTimeout(()=>{
+    ec.focus();
+    updateFmtState();
+    showFmtPill();
+  },350);
 }
 function closeEditor(){
   hideFmtPill();
@@ -795,6 +953,11 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('scroll',()=>{
   document.getElementById('topBar').classList.toggle('scrolled', window.scrollY > 8);
 },{passive:true});
+
+/* VERSION POPUP */
+document.getElementById('versionBtn').addEventListener('click',()=>{document.getElementById('verOverlay').classList.add('open');});
+document.getElementById('verClose').addEventListener('click',()=>{document.getElementById('verOverlay').classList.remove('open');});
+document.getElementById('verOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('open');});
 
 /* INIT */
 (function init(){
