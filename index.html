@@ -298,8 +298,10 @@ body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:10
   border-radius:999px;
   padding:5px 10px;
   box-shadow:0 4px 28px rgba(0,0,0,.15),0 1px 0 rgba(255,255,255,.3) inset;
-  transition:bottom .3s cubic-bezier(.4,0,.2,1), opacity .22s ease;
-  bottom:-100px;
+  /* no bottom transition — we use top via JS for accurate keyboard tracking */
+  transition:opacity .22s ease;
+  top:-200px;
+  bottom:auto;
   opacity:0;
   pointer-events:none;
   white-space:nowrap;
@@ -310,7 +312,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:10
 }
 .fmt-pill::-webkit-scrollbar{display:none;}
 [data-theme="dark"] .fmt-pill{box-shadow:0 4px 28px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.06) inset}
-.fmt-pill.visible{bottom:var(--fmt-bottom,16px);opacity:1;pointer-events:all;}
+.fmt-pill.visible{opacity:1;pointer-events:all;}
 
 .fmt-sep{width:1px;height:20px;background:var(--sep);margin:0 3px;flex-shrink:0;}
 
@@ -878,31 +880,44 @@ function mkCard(n){
 
 /* ── FORMAT PILL ────────────────────────────── */
 const pill=document.getElementById('fmtPill');
-let kbHeight=0;
+let pillVisible=false;
+
+function updatePillPosition(){
+  if(!pillVisible)return;
+  const vv=window.visualViewport;
+  if(!vv){
+    // fallback: just sit 16px from bottom
+    pill.style.top=(window.innerHeight-pill.offsetHeight-16)+'px';
+    return;
+  }
+  // top of pill = visualViewport top offset + visualViewport height - pill height - gap
+  const gap=12;
+  const pillH=pill.offsetHeight||44;
+  const top=vv.offsetTop+vv.height-pillH-gap;
+  pill.style.top=top+'px';
+}
 
 function showFmtPill(){
-  const gap=kbHeight>0?kbHeight+10:16;
-  pill.style.setProperty('--fmt-bottom',gap+'px');
+  pillVisible=true;
   pill.classList.add('visible');
+  updatePillPosition();
 }
-function hideFmtPill(){pill.classList.remove('visible');}
+function hideFmtPill(){
+  pillVisible=false;
+  pill.classList.remove('visible');
+  pill.style.top='-200px';
+}
 
-/* keyboard detection via visualViewport */
 if(window.visualViewport){
-  window.visualViewport.addEventListener('resize',()=>{
-    const vv=window.visualViewport;
-    kbHeight=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
-    const ed=document.getElementById('editor');
-    if(ed.classList.contains('open')){
-      if(kbHeight>100) showFmtPill(); else hideFmtPill();
-    }
-  });
+  window.visualViewport.addEventListener('resize',updatePillPosition,{passive:true});
+  window.visualViewport.addEventListener('scroll',updatePillPosition,{passive:true});
 }
+
 document.getElementById('editorContent').addEventListener('focus',()=>{
-  setTimeout(showFmtPill,300);
+  setTimeout(()=>{showFmtPill();updatePillPosition();},350);
 });
 document.getElementById('editorTitle').addEventListener('focus',()=>{
-  setTimeout(showFmtPill,300);
+  setTimeout(()=>{showFmtPill();updatePillPosition();},350);
 });
 document.getElementById('editorContent').addEventListener('blur',e=>{
   if(e.relatedTarget&&e.relatedTarget.closest('#fmtPill'))return;
